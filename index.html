@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FDE IT ROI Workflow | FDE IT ROI 工作流程</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #0F172A;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+      text-align: center;
+      padding: 40px 20px;
+      position: relative;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.5rem, 3.5vw, 3rem);
+      font-weight: 600;
+      color: #818CF8;
+      margin-top: 10px;
+      animation: fadeInDown 0.8s ease-out 0.2s both;
+    }
+
+    .hero-line {
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #4F46E5, #7C3AED, #EC4899);
+      border-radius: 2px;
+      margin: 30px 0;
+      animation: expandLine 1s ease-out 0.5s both;
+    }
+
+    .hero-subtitle {
+      animation: fadeInUp 0.8s ease-out 0.7s both;
+    }
+
+    .hero-subtitle p {
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      color: #94A3B8;
+      line-height: 1.6;
+    }
+
+    .hero-subtitle p.zh {
+      font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+      color: #64748B;
+      margin-top: 8px;
+    }
+
+    .dots {
+      position: absolute;
+      bottom: 60px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #4F46E5;
+      animation: fadeIn 0.3s ease-out both;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 20px;
+      font-size: 14px;
+      color: #64748B;
+      animation: bounce 2s infinite;
+    }
+
+    /* Steps */
+    .steps-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 80px 20px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 60px;
+      padding: 60px 40px;
+      margin-bottom: 40px;
+      border-radius: 16px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .step.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .step-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .step-icon {
+      font-size: 64px;
+      margin-bottom: 12px;
+    }
+
+    .step-number-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .step-number {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .step-line {
+      height: 3px;
+      width: 60px;
+      border-radius: 2px;
+    }
+
+    .step-title-en {
+      font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-title-zh {
+      font-size: clamp(1.3rem, 2vw, 1.8rem);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .step-subtitle {
+      font-size: 16px;
+      color: #94A3B8;
+      line-height: 1.4;
+    }
+
+    .step-subtitle-zh {
+      font-size: 14px;
+      color: #64748B;
+      margin-top: 4px;
+    }
+
+    .step-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .point {
+      padding: 16px 24px;
+      border-left: 3px solid;
+      border-radius: 0 8px 8px 0;
+      opacity: 0;
+      transform: translateX(30px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .step.visible .point {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .point-en {
+      font-size: 18px;
+      color: #E2E8F0;
+      font-weight: 500;
+    }
+
+    .point-zh {
+      font-size: 15px;
+      color: #94A3B8;
+      margin-top: 4px;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 30px;
+      padding: 0 40px;
+    }
+
+    .progress-segment {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: #334155;
+      transition: background 0.3s;
+    }
+
+    /* Summary */
+    .summary {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #0F172A 100%);
+      padding: 80px 20px;
+      text-align: center;
+    }
+
+    .summary h2 {
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 700;
+    }
+
+    .summary h3 {
+      font-size: clamp(1.4rem, 2.5vw, 2.1rem);
+      font-weight: 600;
+      color: #818CF8;
+      margin-top: 8px;
+      margin-bottom: 50px;
+    }
+
+    .summary-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      max-width: 1400px;
+    }
+
+    .summary-item {
+      padding: 16px 24px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 280px;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .summary-item.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .summary-item-icon {
+      font-size: 28px;
+    }
+
+    .summary-item-text {
+      text-align: left;
+    }
+
+    .summary-item-en {
+      font-size: 15px;
+      font-weight: 600;
+      color: #F8FAFC;
+    }
+
+    .summary-item-zh {
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .summary-footer {
+      margin-top: 50px;
+    }
+
+    .summary-footer p {
+      font-size: 18px;
+      color: #94A3B8;
+    }
+
+    .summary-footer p.zh {
+      font-size: 16px;
+      color: #64748B;
+      margin-top: 8px;
+    }
+
+    /* Lang toggle */
+    .lang-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      gap: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .lang-btn {
+      padding: 8px 16px;
+      background: #1E293B;
+      color: #94A3B8;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: #4F46E5;
+      color: #fff;
+    }
+
+    .lang-btn:hover:not(.active) {
+      background: #334155;
+    }
+
+    /* Animations */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes expandLine {
+      from { width: 0; }
+      to { width: min(400px, 60vw); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .step {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 30px 20px;
+      }
+    }
+
+    /* Language visibility */
+    body.lang-en .zh { display: none; }
+    body.lang-zh .en { display: none; }
+    body.lang-both .en, body.lang-both .zh { display: block; }
+  </style>
+</head>
+<body class="lang-both">
+  <!-- Language Toggle -->
+  <div class="lang-toggle">
+    <button class="lang-btn active" data-lang="both">EN/中</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+    <button class="lang-btn" data-lang="zh">中文</button>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div>
+      <h1 class="en">FDE IT ROI Workflow</h1>
+      <h2 class="zh">FDE IT ROI 工作流程</h2>
+    </div>
+    <div class="hero-line"></div>
+    <div class="hero-subtitle">
+      <p class="en">Field Deployment Engineer — From Discovery to Delivery</p>
+      <p class="zh">现场部署工程师 — 从发现到交付的完整旅程</p>
+    </div>
+    <div class="dots">
+      <div class="dot" style="animation-delay: 1s"></div>
+      <div class="dot" style="animation-delay: 1.1s"></div>
+      <div class="dot" style="animation-delay: 1.2s"></div>
+      <div class="dot" style="animation-delay: 1.3s"></div>
+      <div class="dot" style="animation-delay: 1.4s"></div>
+      <div class="dot" style="animation-delay: 1.5s"></div>
+      <div class="dot" style="animation-delay: 1.6s"></div>
+      <div class="dot" style="animation-delay: 1.7s"></div>
+      <div class="dot" style="animation-delay: 1.8s"></div>
+    </div>
+    <div class="scroll-hint">↓ Scroll to explore | 向下滚动浏览 ↓</div>
+  </section>
+
+  <!-- Steps -->
+  <div class="steps-container" id="steps"></div>
+
+  <!-- Summary -->
+  <section class="summary" id="summary">
+    <h2 class="en">Complete FDE Workflow</h2>
+    <h3 class="zh">FDE完整工作流程</h3>
+    <div class="summary-grid" id="summary-grid"></div>
+    <div class="summary-footer">
+      <p class="en">Enterprise AI projects do not end at launch — the real challenge is adoption.</p>
+      <p class="zh">企业AI项目不是上线就结束 — 真正的挑战是让人用起来。</p>
+    </div>
+  </section>
+
+  <script>
+    const steps = [
+      {
+        id: 1,
+        titleEn: 'Requirement Discovery',
+        titleZh: '需求发现',
+        subtitleEn: "Understand the Customer's Real Pain Point",
+        subtitleZh: '理解客户真正的痛点',
+        pointsEn: [
+          'What problem does the customer want to solve?',
+          'Cost reduction, efficiency, or innovation?',
+          'How is the problem handled today?',
+          'Is there a clear ROI and acceptance criteria?'
+        ],
+        pointsZh: [
+          '客户想解决什么问题？',
+          '降本增效还是创新场景？',
+          '当前如何处理？瓶颈在哪？',
+          '是否有明确的ROI和验收标准？'
+        ],
+        icon: '🔍', color: '#4F46E5'
+      },
+      {
+        id: 2,
+        titleEn: 'Data & System Assessment',
+        titleZh: '数据与系统评估',
+        subtitleEn: 'Determine Whether It Can Be Built',
+        subtitleZh: '确定能否构建以及如何构建',
+        pointsEn: [
+          'What documents, databases, APIs are available?',
+          'Is the data quality good?',
+          'Can data leave the environment?',
+          'What infrastructure exists?'
+        ],
+        pointsZh: [
+          '有哪些文档、数据库、API可用？',
+          '数据质量如何？',
+          '数据能否出域？是否需要私有化部署？',
+          '现有什么基础设施？'
+        ],
+        icon: '📊', color: '#7C3AED'
+      },
+      {
+        id: 3,
+        titleEn: 'Solution Design',
+        titleZh: '方案设计',
+        subtitleEn: 'Turn Vague Needs into a Technical Roadmap',
+        subtitleZh: '将模糊需求转化为技术路线图',
+        pointsEn: [
+          'Which parts suit RAG vs Agent vs Prompting?',
+          'Model selection and knowledge base design',
+          'Agent orchestration and system integration',
+          'Deployment, monitoring, and acceptance criteria'
+        ],
+        pointsZh: [
+          '哪些适合RAG、Agent还是提示词？',
+          '模型选型与知识库设计',
+          'Agent编排与系统集成',
+          '部署方案、监控与验收标准'
+        ],
+        icon: '🏗️', color: '#2563EB'
+      },
+      {
+        id: 4,
+        titleEn: 'POC / Demo',
+        titleZh: 'POC验证',
+        subtitleEn: 'Quickly Prove the Value',
+        subtitleZh: '快速证明价值',
+        pointsEn: [
+          'Can real data be retrieved correctly?',
+          'Is answer accuracy acceptable?',
+          'Is Agent tool calling stable?',
+          'Are latency and cost acceptable?'
+        ],
+        pointsZh: [
+          '真实数据能否正确检索？',
+          '回答准确率是否达标？',
+          'Agent工具调用是否稳定？',
+          '延迟和成本是否可接受？'
+        ],
+        icon: '🚀', color: '#059669'
+      },
+      {
+        id: 5,
+        titleEn: 'Build RAG / Agent / Model',
+        titleZh: '构建RAG/Agent/模型服务',
+        subtitleEn: 'Real Delivery Phase',
+        subtitleZh: '真正的交付阶段',
+        pointsEn: [
+          'Data cleaning, chunking, embeddings, vector DB',
+          'Agent workflows, tool use, memory, approvals',
+          'Model deployment (cloud or private)',
+          'Evaluation metrics: accuracy, recall, latency, cost'
+        ],
+        pointsZh: [
+          '数据清洗、切片、向量化、向量数据库',
+          'Agent工作流、工具调用、记忆、审批',
+          '模型部署（云端或私有化）',
+          '评估指标：准确率、召回率、延迟、成本'
+        ],
+        icon: '⚙️', color: '#DC2626'
+      },
+      {
+        id: 6,
+        titleEn: 'Production Deployment',
+        titleZh: '生产部署',
+        subtitleEn: 'From "It Runs" to "It Runs Reliably"',
+        subtitleZh: '从"能跑"到"稳定跑"',
+        pointsEn: [
+          'High availability, concurrency, permissions',
+          'Logging, auditing, monitoring',
+          'Canary releases, fallback mechanisms',
+          'Data security, cost control, ops handover'
+        ],
+        pointsZh: [
+          '高可用、并发、权限管理',
+          '日志、审计、监控',
+          '灰度发布、降级机制',
+          '数据安全、成本控制、运维交接'
+        ],
+        icon: '🏭', color: '#EA580C'
+      },
+      {
+        id: 7,
+        titleEn: 'Optimization & Acceptance',
+        titleZh: '优化与验收',
+        subtitleEn: 'Tune Until the Customer Agrees',
+        subtitleZh: '调优直到客户满意',
+        pointsEn: [
+          'Optimize prompts, RAG params, chunking, reranking',
+          'Tune model selection and inference parameters',
+          'Accuracy, hallucination control, response speed',
+          'Permission compliance, business adoption'
+        ],
+        pointsZh: [
+          '优化提示词、RAG参数、切片策略、重排序',
+          '调整模型选型和推理参数',
+          '准确率、幻觉控制、响应速度',
+          '权限合规、业务团队实际使用'
+        ],
+        icon: '📈', color: '#0891B2'
+      },
+      {
+        id: 8,
+        titleEn: 'Training & Adoption',
+        titleZh: '培训与推广',
+        subtitleEn: 'Make Sure the Customer Actually Uses It',
+        subtitleZh: '确保客户真正使用起来',
+        pointsEn: [
+          'Train administrators and business users',
+          'Knowledge base maintenance guidance',
+          'User manuals, SOPs, adoption materials',
+          'Expand from one department to many'
+        ],
+        pointsZh: [
+          '培训管理员和业务用户',
+          '知识库维护指导',
+          '用户手册、SOP、推广材料',
+          '从一个部门推广到多个部门'
+        ],
+        icon: '🎓', color: '#9333EA'
+      },
+      {
+        id: 9,
+        titleEn: 'Reverse Productization',
+        titleZh: '反向产品化',
+        subtitleEn: 'Bring Field Experience Back to the Company',
+        subtitleZh: '将一线经验反馈回公司',
+        pointsEn: [
+          'Which features do customers repeatedly request?',
+          'Which Agent templates can be reused?',
+          'Which RAG solutions can be standardized?',
+          'Which industry scenarios become products?'
+        ],
+        pointsZh: [
+          '客户反复要求哪些功能？',
+          '哪些Agent模板可以复用？',
+          '哪些RAG方案可以标准化？',
+          '哪些行业场景值得产品化？'
+        ],
+        icon: '🔄', color: '#BE185D'
+      }
+    ];
+
+    // Render steps
+    const stepsContainer = document.getElementById('steps');
+    steps.forEach((step, index) => {
+      const stepEl = document.createElement('div');
+      stepEl.className = 'step';
+      stepEl.style.background = `linear-gradient(135deg, #0F172A 0%, ${step.color}08 100%)`;
+      stepEl.innerHTML = `
+        <div class="step-left">
+          <div class="step-icon">${step.icon}</div>
+          <div class="step-number-row">
+            <div class="step-number" style="background:${step.color}">${step.id}</div>
+            <div class="step-line" style="background:${step.color}"></div>
+          </div>
+          <h2 class="step-title-en en">${step.titleEn}</h2>
+          <h3 class="step-title-zh zh" style="color:${step.color}">${step.titleZh}</h3>
+          <p class="step-subtitle en">${step.subtitleEn}</p>
+          <p class="step-subtitle-zh zh">${step.subtitleZh}</p>
+        </div>
+        <div class="step-right">
+          ${step.pointsEn.map((p, i) => `
+            <div class="point" style="border-color:${step.color};background:${step.color}10;transition-delay:${i * 0.1}s">
+              <div class="point-en en">${p}</div>
+              <div class="point-zh zh">${step.pointsZh[i]}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="progress-bar">
+          ${steps.map((_, i) => `<div class="progress-segment" style="background:${i <= index ? step.color : '#334155'}"></div>`).join('')}
+        </div>
+      `;
+      stepsContainer.appendChild(stepEl);
+    });
+
+    // Render summary grid
+    const summaryGrid = document.getElementById('summary-grid');
+    steps.forEach(step => {
+      const item = document.createElement('div');
+      item.className = 'summary-item';
+      item.style.background = `${step.color}20`;
+      item.style.border = `2px solid ${step.color}60`;
+      item.innerHTML = `
+        <span class="summary-item-icon">${step.icon}</span>
+        <div class="summary-item-text">
+          <div class="summary-item-en en">${step.id}. ${step.titleEn}</div>
+          <div class="summary-item-zh zh" style="color:${step.color}">${step.titleZh}</div>
+        </div>
+      `;
+      summaryGrid.appendChild(item);
+    });
+
+    // Intersection Observer for scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.step, .summary-item').forEach(el => observer.observe(el));
+
+    // Language toggle
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const lang = btn.dataset.lang;
+        document.body.className = `lang-${lang}`;
+      });
+    });
+  </script>
+</body>
+</html>
